@@ -1,0 +1,102 @@
+# INSTALL: pip install scikit-learn numpy matplotlib
+
+import numpy as np
+import matplotlib.pyplot as plt
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.neural_network import MLPClassifier
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import accuracy_score, classification_report
+
+# ── 1. AIM ──────────────────────────────────────
+print("=" * 50)
+print("  AIM: Predict Student Pass/Fail")
+print("  Using AI (Neural Network) + ML (Random Forest)")
+print("=" * 50)
+
+# ── 2. DATASET ──────────────────────────────────
+np.random.seed(42)
+n = 200
+
+study_hours   = np.random.randint(1, 10, n)
+attendance    = np.random.randint(50, 100, n)
+prev_score    = np.random.randint(30, 100, n)
+assignments   = np.random.randint(0, 10, n)
+
+# Label: pass=1, fail=0
+labels = ((study_hours > 4) & (attendance > 70) &
+          (prev_score > 50)).astype(int)
+
+X = np.column_stack([study_hours, attendance, prev_score, assignments])
+y = labels
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+print(f"\n  Dataset : {n} students, 4 features")
+print(f"  Pass    : {y.sum()}  |  Fail : {n - y.sum()}")
+
+# ── 3. ALGORITHM 1 — Random Forest (ML) ─────────
+rf = RandomForestClassifier(n_estimators=50, random_state=42)
+rf.fit(X_train, y_train)
+rf_pred = rf.predict(X_test)
+rf_acc  = accuracy_score(y_test, rf_pred)
+
+print(f"\n  [ML] Random Forest Accuracy  : {rf_acc * 100:.1f}%")
+
+# ── 4. ALGORITHM 2 — Neural Network (AI) ────────
+nn = MLPClassifier(hidden_layer_sizes=(16, 8), max_iter=300, random_state=42)
+nn.fit(X_train, y_train)
+nn_pred = nn.predict(X_test)
+nn_acc  = accuracy_score(y_test, nn_pred)
+
+print(f"  [AI] Neural Network Accuracy : {nn_acc * 100:.1f}%")
+
+# ── 5. PREDICT NEW STUDENT ───────────────────────
+new_student = np.array([[6, 80, 65, 7]])   # study=6h, attend=80%, score=65, assign=7
+rf_result = "PASS ✓" if rf.predict(new_student)[0] == 1 else "FAIL ✗"
+nn_result = "PASS ✓" if nn.predict(new_student)[0] == 1 else "FAIL ✗"
+
+print(f"\n  New Student → Study:6h | Attend:80% | Score:65 | Assign:7")
+print(f"  RF Prediction : {rf_result}")
+print(f"  NN Prediction : {nn_result}")
+
+# ── 6. PLOT ──────────────────────────────────────
+fig, axes = plt.subplots(1, 2, figsize=(10, 4))
+fig.suptitle("AI & ML Mini Project — Student Performance", fontweight='bold')
+
+# Bar chart — accuracy comparison
+axes[0].bar(['Random Forest\n(ML)', 'Neural Network\n(AI)'],
+            [rf_acc * 100, nn_acc * 100],
+            color=['#1D9E75', '#378ADD'], width=0.4)
+axes[0].set_ylim(0, 110)
+axes[0].set_ylabel("Accuracy (%)")
+axes[0].set_title("Algorithm Accuracy")
+for i, v in enumerate([rf_acc * 100, nn_acc * 100]):
+    axes[0].text(i, v + 1.5, f"{v:.1f}%", ha='center', fontweight='bold')
+
+# Feature importance
+feat_names  = ['Study Hrs', 'Attendance', 'Prev Score', 'Assignments']
+importances = rf.feature_importances_
+axes[1].barh(feat_names, importances, color='#7F77DD')
+axes[1].set_title("Feature Importance (Random Forest)")
+axes[1].set_xlabel("Importance")
+
+plt.tight_layout()
+plt.savefig("mini_project_result.png", dpi=120, bbox_inches='tight')
+plt.show()
+
+# ── 7. SUMMARY ───────────────────────────────────
+print("\n" + "=" * 50)
+print("  PROJECT SUMMARY")
+print("  Title     : Student Performance Predictor")
+print("  Aim       : Predict Pass / Fail")
+print("  Algorithms: Random Forest (ML), Neural Network (AI)")
+print(f"  RF Acc    : {rf_acc * 100:.1f}%")
+print(f"  NN Acc    : {nn_acc * 100:.1f}%")
+print("  Output    : mini_project_result.png")
+print("=" * 50)
+
+
+
+
